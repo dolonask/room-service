@@ -27,4 +27,10 @@ or startDate between sd and ed))
             "b.startDate between :startDate and :endDate))")
     List<Room> findAvailableRooms(LocalDateTime startDate, LocalDateTime endDate);
 
+    @Query("select u.id from Booking u where u.status = 'ACTIVE' and " +
+            "(:startDate between u.startDate and u.endDate or " +
+            " u.startDate between :startDate and :endDate) and u.room.id = :roomId")
+    Long getBookingIdByRoom(Long roomId, LocalDateTime startDate, LocalDateTime endDate);
+
+
 }

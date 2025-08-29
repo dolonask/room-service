@@ -1,5 +1,7 @@
 package kg.megalab.rooms.services.impl;
 
+import kg.megalab.rooms.exceptions.RoomIsBooked;
+import kg.megalab.rooms.exceptions.RoomNotFound;
 import kg.megalab.rooms.mappers.RoomMapper;
 import kg.megalab.rooms.models.Room;
 import kg.megalab.rooms.models.dto.RoomDto;
@@ -32,5 +34,17 @@ public class RoomServiceImpl implements RoomService {
     public List<RoomDto> findAvailableDtosByPeriod(LocalDateTime startDate, LocalDateTime endDate) {
         List<Room> rooms = roomRepo.findAvailableRooms(startDate, endDate);
         return roomMapper.roomsToRoomDtos(rooms);
+    }
+
+    @Override
+    public Room findRoomById(Long roomId) {
+        return roomRepo.findById(roomId).orElseThrow(RoomNotFound::new);
+    }
+
+    @Override
+    public void checkRoomIsAvailable(Long roomId, LocalDateTime startDate, LocalDateTime endDate) {
+        Long bookingId = roomRepo.getBookingIdByRoom(roomId, startDate, endDate);
+        if (bookingId != null)
+            throw new RoomIsBooked();
     }
 }
